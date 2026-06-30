@@ -8,16 +8,19 @@ def get_llm():
     if config.LLM_PROVIDER == "anthropic":
         from langchain_anthropic import ChatAnthropic
         return ChatAnthropic(model=config.LLM_MODEL, temperature=config.LLM_TEMPERATURE)
-
     if config.LLM_PROVIDER == "openai":
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(model=config.LLM_MODEL, temperature=config.LLM_TEMPERATURE)
-
     if config.LLM_PROVIDER == "gemini":
         from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(model=config.LLM_MODEL, temperature=config.LLM_TEMPERATURE)
-
     raise ValueError(f"Unknown LLM provider: {config.LLM_PROVIDER}")
+
+
+def format_docs(docs):
+    # Join retrieved Document objects into a single plain-text context string
+    text = "\n\n".join(doc.page_content for doc in docs)
+    return text
 
 
 def build_qa_chain(vectorstore):
@@ -36,7 +39,7 @@ Answer:""")
     retriever = vectorstore.as_retriever(search_kwargs={"k": config.RETRIEVAL_K})
 
     chain = (
-        {"context": retriever, "question": RunnablePassthrough()}
+        {"context": retriever | format_docs, "question": RunnablePassthrough()}
         | prompt
         | llm
         | StrOutputParser()
