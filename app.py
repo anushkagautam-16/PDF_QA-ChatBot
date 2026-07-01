@@ -56,8 +56,7 @@ if st.session_state.qa_chain:
 
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
-                answer = st.session_state.qa_chain.invoke(question)
-            st.write(answer)
+                answer = st.write_stream(st.session_state.qa_chain.stream(question))
 
         st.session_state.chat_history.append({"role": "assistant", "content": answer})
 else:
